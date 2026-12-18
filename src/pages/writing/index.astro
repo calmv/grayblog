@@ -1,0 +1,48 @@
+---
+import WritingList from '../../components/WritingList.astro';
+import WritingTabs from '../../components/WritingTabs.astro';
+import { SITE } from '../../config';
+import Shell from '../../layouts/Shell.astro';
+import { getPosts, sortPinnedFirst } from '../../lib/posts';
+
+const allPosts = sortPinnedFirst(await getPosts());
+const pageSize = SITE.pageSize;
+const lastPage = Math.max(1, Math.ceil(allPosts.length / pageSize));
+const pagePosts = allPosts.slice(0, pageSize);
+---
+
+<Shell title="文章" description="全部文章索引。">
+  <div class="col page">
+    <header data-reveal>
+      <h1 class="page-title">文章</h1>
+      <WritingTabs />
+    </header>
+
+    <WritingList posts={pagePosts} showCategory />
+
+    {lastPage > 1 && (
+      <nav class="pager" aria-label="分页">
+        <span class="pager-disabled">上一页</span>
+        <span class="mono pager-num">1 / {lastPage}</span>
+        <a href="/writing/page/2/" class="muted-link">下一页</a>
+      </nav>
+    )}
+  </div>
+</Shell>
+
+<style>
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: 2.5rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--border);
+    font-size: var(--text-xs);
+  }
+
+  .pager-disabled,
+  .pager-num {
+    color: var(--ink-faint);
+  }
+</style>

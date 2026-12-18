@@ -1,0 +1,433 @@
+---
+import { NAV_ITEMS, SITE } from '../config';
+import Icon from './Icon.astro';
+
+const pathname = Astro.url.pathname;
+const isHome = pathname === '/';
+
+const links = NAV_ITEMS.map((item) => {
+  const isCurrent = pathname === item.href;
+  const isActive = isCurrent || (item.match?.some((prefix) => pathname.startsWith(prefix)) ?? false);
+  return { ...item, isCurrent, isActive };
+});
+---
+
+<header class="site-header" data-site-header>
+  <mono-header class="col header-inner">
+    <a href="/" class="brand" aria-label={`${SITE.name} 首页`} aria-current={isHome ? 'page' : undefined}>{SITE.name}</a>
+
+    <div class="header-right">
+      <nav-pill class="desktop-nav" aria-label="主导航">
+        <span class="nav-slider" data-nav-slider aria-hidden="true"></span>
+        {links.map((item) => (
+          <a
+            href={item.href}
+            data-nav-item
+            class:list={['nav-link', item.isActive && 'is-active']}
+            aria-current={item.isCurrent ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav-pill>
+
+      <div class="tool-group">
+        <button
+          type="button"
+          class="icon-btn tactile requires-js"
+          data-cmd-open
+          aria-label="搜索与快捷指令"
+          aria-haspopup="dialog"
+          aria-controls="command-palette"
+          title="搜索 (⌘K 或 /)"
+        >
+          <Icon name="search" size={15} />
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn theme-btn tactile requires-js"
+          data-theme-toggle
+          aria-label="切换浅色与深色模式"
+          aria-pressed="false"
+          title="切换明暗"
+        >
+          <span class="theme-glyph theme-glyph--sun"><Icon name="sun" size={15} /></span>
+          <span class="theme-glyph theme-glyph--moon"><Icon name="moon" size={14} /></span>
+        </button>
+
+        <div class="mobile-menu" data-mobile-menu>
+          <button
+            type="button"
+            class="icon-btn tactile menu-toggle"
+            data-mobile-toggle
+            aria-label="展开导航"
+            aria-expanded="false"
+            aria-controls="mobile-nav-panel"
+          >
+            <span class="menu-bars" aria-hidden="true">
+              <span class="bar bar-1"></span>
+              <span class="bar bar-2"></span>
+            </span>
+          </button>
+          <nav id="mobile-nav-panel" class="mobile-panel" data-mobile-panel aria-label="移动端导航" hidden>
+            {links.map((item) => (
+              <a
+                href={item.href}
+                class:list={['mobile-link', item.isActive && 'is-active']}
+                aria-current={item.isCurrent ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </div>
+    </div>
+  </mono-header>
+</header>
+
+<script>
+  import '../scripts/motion/nav-pill';
+
+  function switchTheme(next: 'light' | 'dark' | 'system', event?: MouseEvent) {
+    const root = document.documentElement;
+    if (root.hasAttribute('data-theme-transition')) return;
+
+    const apply = () => {
+      document.dispatchEvent(new CustomEvent('blog:theme-change', { detail: next }));
+    };
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || reduced) {
+      apply();
+      return;
+    }
+
+    const x = event?.clientX ?? window.innerWidth / 2;
+    const y = event?.clientY ?? 32;
+    const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+    root.style.setProperty('--rx', `${x}px`);
+    root.style.setProperty('--ry', `${y}px`);
+    root.style.setProperty('--rr', `${Math.ceil(r)}px`);
+    root.setAttribute('data-theme-transition', '');
+
+    const vt = document.startViewTransition(apply);
+    const done = () => {
+      root.removeAttribute('data-theme-transition');
+      root.style.removeProperty('--rx');
+      root.style.removeProperty('--ry');
+      root.style.removeProperty('--rr');
+    };
+    void vt.finished.then(done, done);
+  }
+
+  class MonoHeader extends HTMLElement {
+    private controller?: AbortController;
+
+    connectedCallback() {
+      if (this.controller) return;
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+
+      const header = this.closest<HTMLElement>('[data-site-header]');
+      const themeBtn = this.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      const menu = this.querySelector<HTMLElement>('[data-mobile-menu]');
+      const toggle = menu?.querySelector<HTMLButtonElement>('[data-mobile-toggle]');
+      const panel = menu?.querySelector<HTMLElement>('[data-mobile-panel]');
+
+      const setMenuOpen = (open: boolean) => {
+        if (!menu || !toggle || !panel) return;
+        menu.classList.toggle('is-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        panel.hidden = !open;
+      };
+
+      const syncScrolled = () => {
+        header?.classList.toggle('is-scrolled', window.scrollY > 12);
+      };
+      syncScrolled();
+      window.addEventListener('scroll', syncScrolled, { passive: true, signal });
+
+      themeBtn?.addEventListener(
+        'click',
+        (event) => {
+          const isDark = document.documentElement.classList.contains('dark');
+          switchTheme(isDark ? 'light' : 'dark', event);
+        },
+        { signal },
+      );
+
+      document.addEventListener(
+        'blog:request-theme',
+        (event) => {
+          const detail = (event as CustomEvent<{ theme: 'light' | 'dark' | 'system' }>).detail;
+          if (detail?.theme) switchTheme(detail.theme);
+        },
+        { signal },
+      );
+
+      toggle?.addEventListener(
+        'click',
+        () => setMenuOpen(!menu?.classList.contains('is-open')),
+        { signal },
+      );
+
+      document.addEventListener('blog:close-mobile-menu', () => setMenuOpen(false), { signal });
+
+      document.addEventListener(
+        'click',
+        (event) => {
+          if (!menu?.classList.contains('is-open') || !(event.target instanceof Element)) return;
+          if (!menu.contains(event.target) || event.target.closest('.mobile-panel a')) setMenuOpen(false);
+        },
+        { signal },
+      );
+
+      document.addEventListener(
+        'keydown',
+        (event) => {
+          if (!menu?.classList.contains('is-open') || event.defaultPrevented || event.key !== 'Escape') return;
+          setMenuOpen(false);
+          toggle?.focus();
+          event.preventDefault();
+        },
+        { signal },
+      );
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+      this.controller = undefined;
+    }
+  }
+
+  if (!customElements.get('mono-header')) customElements.define('mono-header', MonoHeader);
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 30;
+    background: transparent;
+    transition: background-color 240ms var(--ease-out-quint), backdrop-filter 240ms var(--ease-out-quint);
+  }
+
+  .site-header.is-scrolled {
+    background: var(--bg-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-block-size: var(--header-h);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .brand {
+    color: var(--ink);
+    font-size: var(--text-base);
+    font-weight: 560;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    transition: opacity var(--dur-fast) var(--ease-out-quint);
+  }
+
+  .brand:hover {
+    opacity: 0.65;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  /* 磁吸共享滑块导航 */
+  .desktop-nav {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1rem;
+  }
+
+  .nav-slider {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-radius: var(--radius-xs);
+    background: var(--bg-hover);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 300ms var(--ease-out-expo),
+      width 300ms var(--ease-out-expo),
+      opacity 180ms var(--ease-out-quint);
+  }
+
+  .nav-link {
+    position: relative;
+    z-index: 1;
+    padding: 0.3rem 0.68rem;
+    border-radius: var(--radius-xs);
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out-quint);
+  }
+
+  .nav-link:is(:hover, :focus-visible, .is-active) {
+    color: var(--ink);
+  }
+
+  .tool-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+
+  .icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: var(--radius-xs);
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+
+  .icon-btn:is(:hover, :focus-visible) {
+    background: var(--bg-hover);
+    color: var(--ink);
+  }
+
+  /* 日月几何交融动画 */
+  .theme-glyph {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      opacity 260ms var(--ease-out-expo),
+      transform 360ms var(--ease-out-expo),
+      filter 260ms var(--ease-out-expo);
+  }
+
+  .theme-glyph--sun {
+    opacity: 0;
+    transform: rotate(-40deg) scale(0.55);
+    filter: blur(2px);
+  }
+
+  .theme-glyph--moon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+    filter: blur(0);
+  }
+
+  :global(.dark) .theme-glyph--sun {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+    filter: blur(0);
+  }
+
+  :global(.dark) .theme-glyph--moon {
+    opacity: 0;
+    transform: rotate(40deg) scale(0.55);
+    filter: blur(2px);
+  }
+
+  /* 移动端极简菜单 */
+  .mobile-menu {
+    display: none;
+    position: relative;
+  }
+
+  .menu-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 4.5px;
+    inline-size: 14px;
+  }
+
+  .bar {
+    display: block;
+    block-size: 1.4px;
+    inline-size: 100%;
+    background: currentColor;
+    transform-origin: center;
+    transition: transform 240ms var(--ease-out-expo);
+  }
+
+  .mobile-menu.is-open .bar-1 {
+    transform: translateY(2.95px) rotate(45deg);
+  }
+
+  .mobile-menu.is-open .bar-2 {
+    transform: translateY(-2.95px) rotate(-45deg);
+  }
+
+  .mobile-panel {
+    position: absolute;
+    inset-block-start: calc(100% + 0.6rem);
+    inset-inline-end: 0;
+    z-index: 40;
+    display: grid;
+    inline-size: 9.5rem;
+    gap: 0.1rem;
+    padding: 0.35rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-popover);
+    animation: mobile-menu-in 180ms var(--ease-out-expo) both;
+  }
+
+  .mobile-panel[hidden] {
+    display: none;
+  }
+
+  @keyframes mobile-menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .mobile-link {
+    display: block;
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--radius-xs);
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out-quint), color var(--dur-fast) var(--ease-out-quint);
+  }
+
+  .mobile-link:is(:hover, :focus-visible, .is-active) {
+    background: var(--bg-hover);
+    color: var(--ink);
+  }
+
+  @media (max-width: 36rem) {
+    .desktop-nav {
+      display: none;
+    }
+
+    .mobile-menu {
+      display: block;
+    }
+  }
+</style>

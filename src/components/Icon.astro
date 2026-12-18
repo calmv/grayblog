@@ -1,0 +1,72 @@
+---
+export type IconName = 'search' | 'sun' | 'moon' | 'monitor' | 'arrow-left' | 'arrow-right' | 'arrow-up' | 'arrow-up-right' | 'copy' | 'check' | 'rss' | 'github' | 'mail' | 'shuffle' | 'x';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 15, class: className } = Astro.props;
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class={className}
+  aria-hidden="true"
+>
+  {name === 'search' && (
+    <>
+      <circle cx="11" cy="11" r="6.75" />
+      <path d="m19.5 19.5-3.6-3.6" />
+    </>
+  )}
+  {name === 'sun' && (
+    <>
+      <circle cx="12" cy="12" r="3.75" />
+      <path d="M12 2.75v1.75M12 19.5v1.75M5.46 5.46l1.24 1.24M17.3 17.3l1.24 1.24M2.75 12H4.5M19.5 12h1.75M5.46 18.54l1.24-1.24M17.3 6.7l1.24-1.24" />
+    </>
+  )}
+  {name === 'moon' && <path d="M20.2 14.3A8.2 8.2 0 0 1 9.7 3.8a8.2 8.2 0 1 0 10.5 10.5Z" />}
+  {name === 'monitor' && (
+    <>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8.5 20h7M12 16v4" />
+    </>
+  )}
+  {name === 'arrow-left' && <path d="M19 12H5m5.5-5.5L5 12l5.5 5.5" />}
+  {name === 'arrow-right' && <path d="M5 12h14m-5.5-5.5L19 12l-5.5 5.5" />}
+  {name === 'arrow-up' && <path d="M12 19V5m-5.5 5.5L12 5l5.5 5.5" />}
+  {name === 'arrow-up-right' && <path d="M7 17 17 7M9.5 7H17v7.5" />}
+  {name === 'copy' && (
+    <>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </>
+  )}
+  {name === 'check' && <path d="m5 12.5 4.5 4.5L19 7.5" />}
+  {name === 'rss' && (
+    <>
+      <path d="M4.5 11.25a8.25 8.25 0 0 1 8.25 8.25M4.5 4.5a15 15 0 0 1 15 15" />
+      <circle cx="5.25" cy="18.75" r="1.2" fill="currentColor" stroke="none" />
+    </>
+  )}
+  {name === 'github' && (
+    <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />
+  )}
+  {name === 'mail' && (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="m4 7 8 6 8-6" />
+    </>
+  )}
+  {name === 'shuffle' && <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />}
+  {name === 'x' && <path d="M6 6l12 12M18 6 6 18" />}
+</svg>

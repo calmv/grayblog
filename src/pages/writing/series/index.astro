@@ -1,0 +1,91 @@
+---
+import WritingTabs from '../../../components/WritingTabs.astro';
+import Shell from '../../../layouts/Shell.astro';
+import { formatYearMonth } from '../../../lib/date';
+import { getPosts } from '../../../lib/posts';
+import { getAllSeries } from '../../../lib/taxonomy';
+
+const list = getAllSeries(await getPosts());
+---
+
+<Shell title="专栏" description="成系列的连续文章。">
+  <div class="col page">
+    <header data-reveal>
+      <h1 class="page-title">文章</h1>
+      <WritingTabs />
+    </header>
+
+    {list.length > 0 ? (
+      <div class="series-list">
+        {list.map((s, idx) => (
+          <section class="series-block" data-reveal data-reveal-delay={idx * 45}>
+            <div class="series-head">
+              <a href={`/writing/series/${s.slug}/`} class="quiet-link series-name">{s.name}</a>
+              <span class="mono series-meta">{s.posts.length} 篇 · 更新于 {formatYearMonth(s.latestDate)}</span>
+            </div>
+            <ol class="series-items">
+              {s.posts.map((post, pIdx) => (
+                <li>
+                  <span class="mono">{String(pIdx + 1).padStart(2, '0')}</span>
+                  <a href={`/writing/${post.id}/`} class="muted-link">{post.data.title}</a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </div>
+    ) : (
+      <p class="empty-note">暂无专栏。</p>
+    )}
+  </div>
+</Shell>
+
+<style>
+  .series-list {
+    display: grid;
+    gap: 2.25rem;
+  }
+
+  .series-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-block-end: 0.65rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .series-name {
+    font-size: var(--text-base);
+    font-weight: 550;
+  }
+
+  .series-meta {
+    color: var(--ink-faint);
+    font-size: var(--text-xs);
+  }
+
+  .series-items {
+    display: grid;
+    gap: 0.45rem;
+    margin-block-start: 0.85rem;
+  }
+
+  .series-items li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: var(--text-sm);
+  }
+
+  .series-items .mono {
+    color: var(--ink-faint);
+    font-size: var(--text-xs);
+  }
+
+  .empty-note {
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+  }
+</style>

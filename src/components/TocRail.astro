@@ -1,0 +1,75 @@
+---
+import type { Heading } from '../lib/posts';
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+---
+
+<nav class="toc-rail" aria-label="文章目录">
+  <div class="toc-track" data-toc-list>
+    <span class="toc-cursor" data-toc-cursor aria-hidden="true"></span>
+    {headings.map((h) => (
+      <a
+        href={`#${encodeURIComponent(h.slug)}`}
+        data-toc-link={h.slug}
+        class:list={['toc-link', h.depth > 2 && 'toc-link--sub']}
+      >
+        {h.text}
+      </a>
+    ))}
+  </div>
+</nav>
+
+<style>
+  .toc-rail {
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
+
+  .toc-track {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-inline-start: 1px solid var(--border);
+  }
+
+  .toc-cursor {
+    position: absolute;
+    inset-inline-start: -1px;
+    inset-block-start: 0;
+    inline-size: 1.5px;
+    block-size: 16px;
+    background: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 280ms var(--ease-out-expo),
+      height 280ms var(--ease-out-expo),
+      opacity 180ms var(--ease-out-quint);
+  }
+
+  .toc-link {
+    display: block;
+    padding: 0.3rem 0 0.3rem 0.9rem;
+    color: var(--ink-faint);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color var(--dur-fast) var(--ease-out-quint);
+  }
+
+  .toc-link--sub {
+    padding-inline-start: 1.5rem;
+  }
+
+  .toc-link:hover {
+    color: var(--ink-muted);
+  }
+
+  .toc-link[aria-current="location"] {
+    color: var(--ink);
+    font-weight: 480;
+  }
+</style>

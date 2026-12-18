@@ -1,0 +1,177 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/newsreader/wght-italic.css";
+@import "./tokens.css";
+@import "./motion.css";
+
+/* ============================================================================
+   Base Layout & Pure Typographic Architecture
+   ============================================================================ */
+
+html {
+  background-color: var(--bg);
+  color: var(--ink-body);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  scrollbar-gutter: stable;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  position: relative;
+  display: flex;
+  min-block-size: 100dvh;
+  flex-direction: column;
+  background-color: var(--bg);
+  color: var(--ink-body);
+  font-size: var(--text-base);
+  line-height: 1.78;
+  letter-spacing: 0.012em;
+  overflow-x: clip;
+}
+
+main {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+:root:not(.js) .requires-js {
+  display: none !important;
+}
+
+#main,
+:is(h1, h2, h3, h4)[id] {
+  scroll-margin-block-start: calc(var(--header-h) + 1.5rem);
+}
+
+/* 无障碍跳转链接 */
+.skip-link {
+  position: fixed;
+  inset: 0.75rem auto auto 0.75rem;
+  z-index: 90;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  transform: translateY(-180%);
+  transition: transform var(--dur-base) var(--ease-out-expo);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* 640px 聚焦单栏版心 */
+.col {
+  width: min(calc(100% - var(--gutter) * 2), var(--col));
+  margin-inline: auto;
+}
+
+.page {
+  padding-block: clamp(2.25rem, 6vw, 4rem) clamp(4rem, 9vw, 6.5rem);
+}
+
+/* 排版原语 */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.serif-italic {
+  font-family: var(--font-serif-italic);
+  font-style: italic;
+}
+
+.section-label {
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  font-weight: 450;
+  letter-spacing: 0.04em;
+}
+
+.page-title {
+  color: var(--ink);
+  font-size: var(--text-h1);
+  font-weight: 550;
+  line-height: 1.34;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.page-subtitle {
+  margin-block-start: 0.5rem;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: 1.75;
+}
+
+.hairline {
+  border: 0;
+  block-size: 1px;
+  background: var(--border);
+}
+
+/* 克制链接下划线从左至右缓画 */
+.quiet-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.quiet-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: 1px;
+  background: var(--border-strong);
+  transition: background-color var(--dur-fast) var(--ease-out-quint);
+}
+
+.quiet-link:is(:hover, :focus-visible)::after {
+  background: var(--ink);
+}
+
+.muted-link {
+  color: var(--ink-muted);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out-quint);
+}
+
+.muted-link:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+
+/* 按钮物理按压微反馈 */
+.tactile {
+  transition:
+    transform var(--dur-fast) var(--ease-out-expo),
+    color var(--dur-fast) var(--ease-out-quint),
+    background-color var(--dur-fast) var(--ease-out-quint),
+    border-color var(--dur-fast) var(--ease-out-quint);
+}
+
+.tactile:active {
+  transform: scale(0.96);
+}

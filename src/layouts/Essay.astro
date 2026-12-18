@@ -1,0 +1,432 @@
+---
+import Comments from '../components/Comments.astro';
+import Icon from '../components/Icon.astro';
+import MathStyles from '../components/MathStyles.astro';
+import ReadingPill from '../components/ReadingPill.astro';
+import TocRail from '../components/TocRail.astro';
+import { SITE } from '../config';
+import { daysSince, formatDate } from '../lib/date';
+import { getReadingMetrics, type Heading, type Post } from '../lib/posts';
+import { toSlug, type SeriesItem } from '../lib/taxonomy';
+import Shell from './Shell.astro';
+import '../styles/prose.css';
+
+interface Props {
+  post: Post;
+  headings: Heading[];
+  prev?: Post;
+  next?: Post;
+  series?: SeriesItem;
+  related: Post[];
+}
+
+const { post, headings, prev, next, series, related } = Astro.props;
+const { title, description, publishDate, updatedDate, category, tags, cover, coverAlt, math, outdatedWarning } =
+  post.data;
+
+const path = `/writing/${post.id}/`;
+const site = Astro.site ?? new URL(SITE.url);
+const permalink = new URL(path, site).href;
+const ogImage = cover ?? `/og/${post.id}.svg`;
+const metrics = getReadingMetrics(post.body);
+
+const toc = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label');
+const hasToc = toc.length >= 2;
+const ageDays = daysSince(updatedDate ?? publishDate);
+const showOutdated = outdatedWarning && ageDays >= SITE.outdatedDays;
+---
+
+<Shell
+  title={title}
+  description={description}
+  image={ogImage}
+  type="article"
+  publishedTime={publishDate.toISOString()}
+  modifiedTime={updatedDate?.toISOString()}
+  tags={tags}
+>
+  {math && <MathStyles slot="head" />}
+
+  <essay-motion class="essay-shell">
+    <div class="essay-grid">
+      <div class="essay-spacer" aria-hidden="true"></div>
+
+      <div class="essay-center">
+        <article data-essay-article data-pagefind-body>
+          <header class="essay-head">
+            <a href="/writing/" class="essay-back muted-link" data-pagefind-ignore>
+              <Icon name="arrow-left" size={13} />
+              <span>返回文章</span>
+            </a>
+            <h1 class="essay-title" data-pagefind-meta="title">
+              {title}
+            </h1>
+            <div class="essay-meta" data-pagefind-ignore>
+              <time class="mono" datetime={publishDate.toISOString()}>{formatDate(publishDate)}</time>
+              <span aria-hidden="true">·</span>
+              <a href={`/writing/tags/${toSlug(category)}/`} class="muted-link">{category}</a>
+              <span aria-hidden="true">·</span>
+              <span>约 {metrics.minutes} 分钟</span>
+              {updatedDate && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>修订于 <time class="mono" datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time></span>
+                </>
+              )}
+            </div>
+          </header>
+
+          {cover && (
+            <figure class="essay-cover" data-pagefind-ignore>
+              <img src={cover} alt={coverAlt ?? title} loading="eager" decoding="async" />
+            </figure>
+          )}
+
+          {showOutdated && (
+            <p class="essay-outdated" data-pagefind-ignore>
+              本文写于 {ageDays} 天前，其中部分工具版本或链接可能已有变化。
+            </p>
+          )}
+
+          {series && (
+            <details class="series-strip" data-pagefind-ignore>
+              <summary>
+                <span>专栏 · <a href={`/writing/series/${series.slug}/`} class="quiet-link">{series.name}</a></span>
+                <span class="mono">{series.posts.findIndex((p) => p.id === post.id) + 1} / {series.posts.length}</span>
+              </summary>
+              <ol>
+                {series.posts.map((item, idx) => (
+                  <li class:list={[item.id === post.id && 'is-current']}>
+                    <span class="mono">{String(idx + 1).padStart(2, '0')}</span>
+                    {item.id === post.id ? (
+                      <span>{item.data.title}</span>
+                    ) : (
+                      <a href={`/writing/${item.id}/`} class="muted-link">{item.data.title}</a>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+
+          <div class="prose essay-body" data-essay-body>
+            <slot />
+          </div>
+
+          <footer class="essay-foot" data-pagefind-ignore>
+            {tags.length > 0 && (
+              <div class="essay-tags" aria-label="文章标签">
+                {tags.map((tag) => (
+                  <a href={`/writing/tags/${toSlug(tag)}/`} class="muted-link">#{tag}</a>
+                ))}
+              </div>
+            )}
+
+            <button
+              type="button"
+              class="copy-btn tactile requires-js"
+              data-copy-url={permalink}
+              aria-label="复制文章链接"
+            >
+              <span class="morph-icon">
+                <Icon name="copy" size={13} class="morph-a" />
+                <Icon name="check" size={13} class="morph-b" />
+              </span>
+              <span>复制链接</span>
+            </button>
+          </footer>
+        </article>
+
+        {(prev || next) && (
+          <nav class="neighbors" aria-label="相邻文章" data-pagefind-ignore>
+            {prev ? (
+              <a href={`/writing/${prev.id}/`} class="neighbor-link">
+                <span class="neighbor-dir">上一篇</span>
+                <span class="neighbor-name">{prev.data.title}</span>
+              </a>
+            ) : (
+              <span />
+            )}
+            {next && (
+              <a href={`/writing/${next.id}/`} class="neighbor-link neighbor-link--next">
+                <span class="neighbor-dir">下一篇</span>
+                <span class="neighbor-name">{next.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )}
+
+        {related.length > 0 && (
+          <section class="related" aria-labelledby="related-label" data-pagefind-ignore>
+            <h2 id="related-label" class="section-label">延伸阅读</h2>
+            <div class="related-list">
+              {related.map((item) => (
+                <a href={`/writing/${item.id}/`} class="related-row">
+                  <span>{item.data.title}</span>
+                  <time class="mono" datetime={item.data.publishDate.toISOString()}>{formatDate(item.data.publishDate)}</time>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <Comments path={path} />
+      </div>
+
+      <aside class="essay-toc" data-pagefind-ignore>
+        {hasToc && <TocRail headings={toc} />}
+      </aside>
+    </div>
+
+    <ReadingPill headings={toc} />
+    <flip-lightbox></flip-lightbox>
+    <footnote-popover></footnote-popover>
+  </essay-motion>
+</Shell>
+
+<script>
+  import '../scripts/motion/article-motion';
+  import '../scripts/motion/flip-lightbox';
+  import '../scripts/motion/footnote-popover';
+</script>
+
+<style>
+  .essay-shell {
+    display: block;
+    padding-block: clamp(2.5rem, 6vw, 4.25rem) clamp(5rem, 10vw, 7.5rem);
+  }
+
+  .essay-grid {
+    display: grid;
+    grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, var(--col)) minmax(var(--gutter), 1fr);
+    align-items: start;
+  }
+
+  .essay-center {
+    min-inline-size: 0;
+  }
+
+  .essay-head {
+    padding-block-end: 1.5rem;
+    margin-block-end: 2rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .essay-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-block-end: 1rem;
+    font-size: var(--text-xs);
+  }
+
+  .essay-title {
+    color: var(--ink);
+    font-size: var(--text-h1);
+    font-weight: 550;
+    line-height: 1.36;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .essay-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.55rem;
+    margin-block-start: 0.7rem;
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+  }
+
+  .essay-cover {
+    margin-block-end: 2rem;
+  }
+
+  .essay-cover img {
+    display: block;
+    inline-size: 100%;
+    max-block-size: min(28rem, 60vh);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+  }
+
+  .essay-outdated {
+    margin-block-end: 1.75rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+  }
+
+  .series-strip {
+    margin-block-end: 2rem;
+    padding: 0.75rem 0.95rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    font-size: var(--text-xs);
+  }
+
+  .series-strip summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--ink-muted);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .series-strip summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .series-strip ol {
+    display: grid;
+    gap: 0.35rem;
+    margin-block-start: 0.75rem;
+    padding-block-start: 0.7rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .series-strip li {
+    display: flex;
+    gap: 0.6rem;
+    color: var(--ink-muted);
+  }
+
+  .series-strip li.is-current {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .essay-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-start: 2.75rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .essay-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.85rem;
+    font-size: var(--text-xs);
+  }
+
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+    cursor: pointer;
+  }
+
+  .copy-btn:is(:hover, :focus-visible) {
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+
+  .neighbors {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-block-start: 2.25rem;
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .neighbor-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    text-decoration: none;
+  }
+
+  .neighbor-link--next {
+    align-items: flex-end;
+    text-align: end;
+  }
+
+  .neighbor-dir {
+    color: var(--ink-faint);
+    font-size: var(--text-xs);
+  }
+
+  .neighbor-name {
+    color: var(--ink-body);
+    font-size: var(--text-sm);
+    transition: color var(--dur-fast) var(--ease-out-quint);
+  }
+
+  .neighbor-link:is(:hover, :focus-visible) .neighbor-name {
+    color: var(--ink);
+  }
+
+  .related {
+    margin-block-start: 3rem;
+    padding-block-start: 1.75rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .related-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-block-start: 0.9rem;
+  }
+
+  .related-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--ink-body);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out-quint);
+  }
+
+  .related-row time {
+    flex-shrink: 0;
+    color: var(--ink-faint);
+    font-size: var(--text-xs);
+  }
+
+  .related-row:is(:hover, :focus-visible) {
+    color: var(--ink);
+  }
+
+  /* 右侧极简流体目录（大屏自然落于右侧留白区） */
+  .essay-toc {
+    display: none;
+  }
+
+  @media (min-width: 70rem) {
+    .essay-toc {
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + 2.5rem);
+      display: block;
+      padding-inline-start: clamp(2.5rem, 4.5vw, 4.5rem);
+      padding-inline-end: 1.5rem;
+      max-inline-size: 16.5rem;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .neighbors {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,42 @@
+---
+import WritingList from '../../../components/WritingList.astro';
+import Shell from '../../../layouts/Shell.astro';
+import { getPosts } from '../../../lib/posts';
+import { getAllSeries, type SeriesItem } from '../../../lib/taxonomy';
+
+export async function getStaticPaths() {
+  return getAllSeries(await getPosts()).map((series) => ({
+    params: { series: series.slug },
+    props: { series },
+  }));
+}
+
+interface Props {
+  series: SeriesItem;
+}
+
+const { series } = Astro.props;
+---
+
+<Shell title={`专栏：${series.name}`}>
+  <div class="col page">
+    <header class="sub-head" data-reveal>
+      <a href="/writing/series/" class="back-mini muted-link">← 返回专栏</a>
+      <h1 class="page-title">{series.name}</h1>
+      <p class="page-subtitle">共 {series.posts.length} 篇，按阅读顺序排列。</p>
+    </header>
+    <WritingList posts={series.posts} />
+  </div>
+</Shell>
+
+<style>
+  .sub-head {
+    margin-block-end: 2rem;
+  }
+
+  .back-mini {
+    display: inline-block;
+    margin-block-end: 0.75rem;
+    font-size: var(--text-xs);
+  }
+</style>

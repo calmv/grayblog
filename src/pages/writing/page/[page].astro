@@ -1,0 +1,60 @@
+---
+import type { GetStaticPathsOptions } from 'astro';
+
+import WritingList from '../../../components/WritingList.astro';
+import WritingTabs from '../../../components/WritingTabs.astro';
+import { SITE } from '../../../config';
+import Shell from '../../../layouts/Shell.astro';
+import { getPosts, sortPinnedFirst, type Post } from '../../../lib/posts';
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const allPosts = sortPinnedFirst(await getPosts());
+  return paginate(allPosts, { pageSize: SITE.pageSize }).filter((p) => p.props.page.currentPage > 1);
+}
+
+interface Props {
+  page: {
+    data: Post[];
+    currentPage: number;
+    lastPage: number;
+    url: { prev?: string; next?: string };
+  };
+}
+
+const { page } = Astro.props;
+const prevHref = page.currentPage === 2 ? '/writing/' : page.url.prev;
+---
+
+<Shell title={`文章 · 第 ${page.currentPage} 页`}>
+  <div class="col page">
+    <header data-reveal>
+      <h1 class="page-title">文章</h1>
+      <WritingTabs />
+    </header>
+
+    <WritingList posts={page.data} showCategory />
+
+    <nav class="pager" aria-label="分页">
+      {prevHref ? <a href={prevHref} class="muted-link">上一页</a> : <span class="pager-disabled">上一页</span>}
+      <span class="mono pager-num">{page.currentPage} / {page.lastPage}</span>
+      {page.url.next ? <a href={page.url.next} class="muted-link">下一页</a> : <span class="pager-disabled">下一页</span>}
+    </nav>
+  </div>
+</Shell>
+
+<style>
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: 2.5rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--border);
+    font-size: var(--text-xs);
+  }
+
+  .pager-disabled,
+  .pager-num {
+    color: var(--ink-faint);
+  }
+</style>

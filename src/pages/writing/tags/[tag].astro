@@ -1,0 +1,58 @@
+---
+import WritingList from '../../../components/WritingList.astro';
+import Shell from '../../../layouts/Shell.astro';
+import { getPosts, sortPinnedFirst, type Post } from '../../../lib/posts';
+import { toSlug } from '../../../lib/taxonomy';
+
+export async function getStaticPaths() {
+  const posts = sortPinnedFirst(await getPosts());
+  const groups = new Map<string, { label: string; items: Post[] }>();
+
+  const push = (term: string, post: Post) => {
+    const slug = toSlug(term);
+    const existing = groups.get(slug) ?? { label: term, items: [] };
+    if (!existing.items.some((p) => p.id === post.id)) existing.items.push(post);
+    groups.set(slug, existing);
+  };
+
+  for (const post of posts) {
+    push(post.data.category || '随笔', post);
+    for (const tag of post.data.tags) push(tag, post);
+  }
+
+  return [...groups.entries()].map(([slug, { label, items }]) => ({
+    params: { tag: slug },
+    props: { tag: label, posts: items },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: Post[];
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<Shell title={`#${tag}`}>
+  <div class="col page">
+    <header class="sub-head" data-reveal>
+      <a href="/writing/tags/" class="back-mini muted-link">← 返回标签</a>
+      <h1 class="page-title">#{tag}</h1>
+      <p class="page-subtitle">共 {posts.length} 篇。</p>
+    </header>
+    <WritingList posts={posts} />
+  </div>
+</Shell>
+
+<style>
+  .sub-head {
+    margin-block-end: 2rem;
+  }
+
+  .back-mini {
+    display: inline-block;
+    margin-block-end: 0.75rem;
+    font-size: var(--text-xs);
+  }
+</style>

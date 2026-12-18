@@ -1,0 +1,71 @@
+---
+title: 重新理解 Web 动效的物理阻尼
+description: 从缓动曲线、共享元素过渡到克制的微交互，聊聊怎样让界面动得安静且自然。
+publishDate: 2026-12-18
+category: 设计
+series: 造一座安静的博客
+seriesOrder: 3
+tags:
+  - 动效
+  - 交互
+  - 设计
+featured: true
+math: true
+outdatedWarning: false
+---
+
+import Callout from '../../components/mdx/Callout.astro';
+import LinkCard from '../../components/mdx/LinkCard.astro';
+import Tabs from '../../components/mdx/Tabs.astro';
+
+优秀的界面动效应当像机械相机快门或翻过一页纸[^1]：动作干脆，落点柔和，用户在意的始终是内容本身，而不是「这里做了一个动画」。
+
+## 为什么默认曲线总是显得生硬
+
+CSS 内置的 `ease-in-out` 起步偏慢、收尾偏急，在响应点击或悬停时会带来轻微的粘滞感。相比之下，指数级减速曲线在初段立即响应，末段用更长的时间完成收敛：
+
+```css title="src/styles/tokens.css" del={1} ins={2}
+--ease-default: ease-in-out;
+--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+```
+
+如果把归一化时间记作 $t \in [0, 1]$，临界阻尼的收敛轨迹可以近似写为：
+
+$$
+x(t) = 1 - (1 + \omega_0 t) e^{-\omega_0 t}
+$$
+
+没有多余的回弹，也没有突然停住的顿挫。
+
+## 克制与细节的分寸
+
+好的动效往往藏在很小的交互里，而不是整页飞来飞去的大特效：
+
+<Tabs labels={['导航滑块', '列表聚焦', '图片缩放']}>
+  <div>
+    顶栏只放一块共享背景滑块。指针扫过导航项时，它用 <code>transform</code> 平滑跟随，移开后轻巧落回当前页，不重排任何布局。
+  </div>
+  <div>
+    悬停文章列表的某一行时，其余条目柔和退隐至较低透明度，阅读视线自然聚拢到当下选中的文字上。
+  </div>
+  <div>
+    点击正文配图时，记录原图在页面中的初始位置与尺寸，用 FLIP 算法平滑放大至视口中央，关闭时原路缩回。
+  </div>
+</Tabs>
+
+> *Good design is as little design as possible.*
+> 克制不是贫乏，而是把每一帧运动都用在建立空间秩序上。
+
+<Callout title="性能与无障碍">
+  全站所有过渡仅操作 <code>transform</code>、<code>opacity</code> 与 <code>filter</code>，背景四季画布在切入后台时自动暂停；若系统开启了 <code>prefers-reduced-motion</code>，所有位移与粒子都会静默停用。
+</Callout>
+
+## 延伸阅读
+
+<LinkCard
+  href="https://developer.mozilla.org/zh-CN/docs/Web/API/View_Transition_API"
+  title="View Transition API — MDN"
+  description="浏览器原生跨页视图过渡与共享元素动画规范。"
+/>
+
+[^1]: 参见 Apple WWDC *Designing Fluid Interfaces* 中关于连续性与初速度响应的讨论——界面应该顺着操作者的意图走，而不是打断它。

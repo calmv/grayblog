@@ -1,0 +1,156 @@
+/* ============================================================================
+   Motion Primitives — 丝滑、克制、物理阻尼
+   ============================================================================ */
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-astro-transition]) {
+    scroll-behavior: smooth;
+  }
+
+  /* 仅对滚入视口的下方区块轻柔显影；首屏与切页瞬时稳定，杜绝顿挫 */
+  .js [data-reveal]:not(.is-revealed) {
+    opacity: 0;
+    transform: translateY(5px);
+    transition:
+      opacity 260ms var(--ease-out-expo) var(--reveal-delay, 0ms),
+      transform 300ms var(--ease-out-expo) var(--reveal-delay, 0ms);
+  }
+
+  .js [data-reveal].is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* 切页跳过全页截屏停顿，仅给正文区一个 ~85ms 极轻柔切入（零退场延迟，不触碰顶栏/页脚/四季画布） */
+  #main[data-pane-enter] {
+    animation: pane-soft-enter 85ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  ::view-transition {
+    background: var(--bg);
+    pointer-events: none;
+  }
+
+  html:not([data-theme-transition])::view-transition-group(*),
+  html:not([data-theme-transition])::view-transition-old(*),
+  html:not([data-theme-transition])::view-transition-new(*) {
+    animation: none !important;
+    animation-duration: 0s !important;
+  }
+
+  html:not([data-theme-transition])::view-transition-old(*) {
+    opacity: 0 !important;
+  }
+
+  html[data-theme-transition]::view-transition-old(root),
+  html[data-theme-transition]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  html[data-theme-transition]::view-transition-old(root) {
+    z-index: 1;
+  }
+
+  html[data-theme-transition]::view-transition-new(root) {
+    z-index: 999;
+    animation: theme-veil 520ms var(--ease-out-expo) both;
+  }
+}
+
+@keyframes pane-soft-enter {
+  from {
+    opacity: 0.32;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes theme-veil {
+  from {
+    clip-path: circle(0px at var(--rx, 50%) var(--ry, 32px));
+  }
+  to {
+    clip-path: circle(var(--rr, 150vmax) at var(--rx, 50%) var(--ry, 32px));
+  }
+}
+
+/* 图标形态交融（Copy <-> Check / Sun <-> Moon） */
+.morph-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1em;
+  block-size: 1em;
+}
+
+.morph-icon > * {
+  position: absolute;
+  transition:
+    opacity 220ms var(--ease-out-expo),
+    transform 260ms var(--ease-tactile),
+    filter 220ms var(--ease-out-expo);
+}
+
+.morph-icon .morph-b {
+  opacity: 0;
+  transform: scale(0.55);
+  filter: blur(2px);
+}
+
+[data-copied="true"] .morph-icon .morph-a,
+.is-morphed .morph-icon .morph-a {
+  opacity: 0;
+  transform: scale(0.55);
+  filter: blur(2px);
+}
+
+[data-copied="true"] .morph-icon .morph-b,
+.is-morphed .morph-icon .morph-b {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+/* 外部链接箭头微幅斜滑 */
+.ext-arrow {
+  display: inline-block;
+  transition: transform 240ms var(--ease-out-expo), opacity 200ms var(--ease-out-quint);
+}
+
+a:is(:hover, :focus-visible) .ext-arrow {
+  transform: translate(2px, -2px);
+}
+
+/* 减弱动态效果完整降级 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+    --dur-reveal: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .js [data-reveal] {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

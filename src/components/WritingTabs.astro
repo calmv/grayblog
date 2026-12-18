@@ -1,0 +1,67 @@
+---
+const pathname = Astro.url.pathname;
+
+const tabs = [
+  { href: '/writing/', label: '全部', active: pathname === '/writing/' || pathname.startsWith('/writing/page/') },
+  { href: '/writing/archive/', label: '归档', active: pathname === '/writing/archive/' },
+  { href: '/writing/series/', label: '专栏', active: pathname.startsWith('/writing/series/') },
+  { href: '/writing/tags/', label: '标签', active: pathname.startsWith('/writing/tags/') },
+];
+---
+
+<nav class="sub-tabs" aria-label="文章浏览方式">
+  {tabs.map((tab) => (
+    <a
+      href={tab.href}
+      class:list={['sub-tab', tab.active && 'is-active']}
+      aria-current={tab.active ? 'page' : undefined}
+    >
+      {tab.label}
+    </a>
+  ))}
+</nav>
+
+<style>
+  .sub-tabs {
+    display: flex;
+    align-items: center;
+    gap: 1.35rem;
+    margin-block-start: 1.15rem;
+    margin-block-end: 2rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .sub-tab {
+    position: relative;
+    padding-block: 0.45rem 0.65rem;
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out-quint);
+  }
+
+  .sub-tab::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -1px;
+    block-size: 1.5px;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 280ms var(--ease-out-expo);
+  }
+
+  .sub-tab:hover {
+    color: var(--ink);
+  }
+
+  .sub-tab.is-active {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .sub-tab.is-active::after {
+    transform: scaleX(1);
+  }
+</style>

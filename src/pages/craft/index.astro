@@ -1,0 +1,96 @@
+---
+import Icon from '../../components/Icon.astro';
+import Shell from '../../layouts/Shell.astro';
+import { getProjects } from '../../lib/posts';
+
+const projects = await getProjects();
+---
+
+<Shell title="作品" description="自己写过的一些小工具与界面实验。">
+  <div class="col page">
+    <header class="craft-head" data-reveal>
+      <h1 class="page-title">作品</h1>
+      <p class="page-subtitle">一些业余时间做的小工具与前端实验。</p>
+    </header>
+
+    <div class="craft-list">
+      {projects.map((project, idx) => {
+        const href = project.data.url ?? project.data.repo;
+        return (
+          <article class="craft-row" data-reveal data-reveal-delay={idx * 45}>
+            <div class="craft-main">
+              {href ? (
+                <a href={href} target="_blank" rel="noopener noreferrer" class="craft-title">
+                  <span>{project.data.name}</span>
+                  <Icon name="arrow-up-right" size={13} class="ext-arrow" />
+                </a>
+              ) : (
+                <span class="craft-title">{project.data.name}</span>
+              )}
+              <p class="craft-desc">{project.data.description}</p>
+              {project.data.stack.length > 0 && (
+                <p class="craft-stack mono">{project.data.stack.join(' · ')}</p>
+              )}
+            </div>
+            <span class="mono craft-year">{project.data.year}</span>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</Shell>
+
+<style>
+  .craft-head {
+    margin-block-end: 2rem;
+    padding-block-end: 1.25rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .craft-list {
+    display: grid;
+    gap: 1.65rem;
+  }
+
+  .craft-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .craft-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--ink);
+    font-size: var(--text-base);
+    font-weight: 520;
+    text-decoration: none;
+  }
+
+  a.craft-title:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    text-decoration-color: var(--border-strong);
+  }
+
+  .craft-desc {
+    margin-block-start: 0.3rem;
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    line-height: 1.72;
+  }
+
+  .craft-stack {
+    margin-block-start: 0.35rem;
+    color: var(--ink-faint);
+    font-size: var(--text-xs);
+  }
+
+  .craft-year {
+    flex-shrink: 0;
+    color: var(--ink-faint);
+    font-size: var(--text-xs);
+  }
+</style>

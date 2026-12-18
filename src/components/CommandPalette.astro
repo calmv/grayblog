@@ -1,0 +1,337 @@
+---
+import { formatYearMonth } from '../lib/date';
+import { getPosts } from '../lib/posts';
+import Icon from './Icon.astro';
+
+const recent = (await getPosts()).slice(0, 4);
+---
+
+<mono-command>
+  <dialog id="command-palette" class="cmd-dialog" aria-label="站内搜索与快捷操作">
+    <div class="cmd-head">
+      <Icon name="search" size={15} class="cmd-search-icon" />
+      <label for="cmd-input" class="sr-only">搜索文章</label>
+      <input
+        id="cmd-input"
+        data-cmd-input
+        type="search"
+        placeholder="搜索文章或指令…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="button" class="cmd-esc tactile" data-cmd-close>ESC</button>
+    </div>
+
+    <div class="cmd-body">
+      <div data-cmd-default>
+        {recent.length > 0 && (
+          <div class="cmd-group">
+            <p class="cmd-label">近期文章</p>
+            {recent.map((post) => (
+              <a href={`/writing/${post.id}/`} class="cmd-item" data-cmd-item role="option">
+                <span class="cmd-item__title">{post.data.title}</span>
+                <span class="cmd-item__meta mono">{formatYearMonth(post.data.publishDate)}</span>
+              </a>
+            ))}
+          </div>
+        )}
+
+        <div class="cmd-group">
+          <p class="cmd-label">快捷操作</p>
+          <button type="button" class="cmd-item" data-cmd-item data-cmd-action="toggle-theme" role="option">
+            <span class="cmd-item__title">切换明暗模式</span>
+            <span class="cmd-item__meta">昼 / 夜</span>
+          </button>
+          <button type="button" class="cmd-item" data-cmd-item data-cmd-action="random-post" role="option">
+            <span class="cmd-item__title">随机阅读一篇文章</span>
+            <span class="cmd-item__meta">漫步</span>
+          </button>
+          <button type="button" class="cmd-item" data-cmd-item data-cmd-action="copy-rss" role="option">
+            <span class="cmd-item__title">复制 RSS 订阅地址</span>
+            <span class="cmd-item__meta mono">/rss.xml</span>
+          </button>
+        </div>
+
+        <div class="cmd-group">
+          <p class="cmd-label">四季氛围</p>
+          <div class="cmd-seasons">
+            <button type="button" class="cmd-chip" data-cmd-item data-cmd-action="season:spring">春 · 落瓣</button>
+            <button type="button" class="cmd-chip" data-cmd-item data-cmd-action="season:summer">夏 · 竹影 / 微萤</button>
+            <button type="button" class="cmd-chip" data-cmd-item data-cmd-action="season:autumn">秋 · 疏叶</button>
+            <button type="button" class="cmd-chip" data-cmd-item data-cmd-action="season:winter">冬 · 细雪</button>
+            <button type="button" class="cmd-chip" data-cmd-item data-cmd-action="season:off">静 · 关闭</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="cmd-status" data-cmd-status role="status" hidden></p>
+      <div class="cmd-results" data-cmd-results role="listbox" aria-label="检索结果" hidden></div>
+    </div>
+
+    <footer class="cmd-foot">
+      <span><kbd>↑↓</kbd> 选择</span>
+      <span><kbd>↵</kbd> 打开</span>
+      <span><kbd>ESC</kbd> 关闭</span>
+    </footer>
+  </dialog>
+</mono-command>
+
+<script>
+  import '../scripts/command';
+</script>
+
+<style>
+  :global(html:has(.cmd-dialog[open])) {
+    overflow: hidden;
+  }
+
+  .cmd-dialog {
+    position: fixed;
+    inset: min(14vh, 6.5rem) 0 auto;
+    width: min(calc(100% - 2rem), 32.5rem);
+    max-block-size: min(30rem, calc(100dvh - 3rem - min(14vh, 6.5rem)));
+    margin: 0 auto;
+    padding: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-dialog);
+    color: var(--ink-body);
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+    transition:
+      opacity 220ms var(--ease-out-expo),
+      transform 260ms var(--ease-out-expo),
+      display 220ms allow-discrete,
+      overlay 220ms allow-discrete;
+  }
+
+  .cmd-dialog[open] {
+    display: flex;
+    opacity: 1;
+    transform: none;
+  }
+
+  .cmd-dialog::backdrop {
+    background: rgb(0 0 0 / 0%);
+    backdrop-filter: blur(0px);
+    transition:
+      background-color 240ms var(--ease-out-quint),
+      backdrop-filter 240ms var(--ease-out-quint),
+      display 240ms allow-discrete,
+      overlay 240ms allow-discrete;
+  }
+
+  .cmd-dialog[open]::backdrop {
+    background: rgb(0 0 0 / 28%);
+    backdrop-filter: blur(4px);
+  }
+
+  @starting-style {
+    .cmd-dialog[open] {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.985);
+    }
+    .cmd-dialog[open]::backdrop {
+      background: rgb(0 0 0 / 0%);
+      backdrop-filter: blur(0px);
+    }
+  }
+
+  .cmd-head {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.78rem 0.95rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .cmd-search-icon {
+    color: var(--ink-faint);
+    flex-shrink: 0;
+  }
+
+  input {
+    flex: 1;
+    min-inline-size: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: var(--text-base);
+  }
+
+  input:focus-visible {
+    outline: none;
+  }
+
+  input::placeholder {
+    color: var(--ink-faint);
+  }
+
+  .cmd-esc {
+    padding: 0.16rem 0.42rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    color: var(--ink-faint);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    cursor: pointer;
+  }
+
+  .cmd-esc:hover {
+    color: var(--ink);
+    border-color: var(--border-strong);
+  }
+
+  .cmd-body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.45rem;
+  }
+
+  .cmd-group + .cmd-group {
+    margin-block-start: 0.45rem;
+    padding-block-start: 0.45rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .cmd-label {
+    padding: 0.25rem 0.6rem 0.3rem;
+    color: var(--ink-faint);
+    font-size: 0.72rem;
+  }
+
+  .cmd-item,
+  .cmd-results :global(.cmd-item) {
+    display: flex;
+    inline-size: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: var(--radius-xs);
+    color: var(--ink-body);
+    font-size: var(--text-sm);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 140ms var(--ease-out-quint), color 140ms var(--ease-out-quint);
+  }
+
+  .cmd-item[aria-selected="true"],
+  .cmd-item:is(:hover, :focus-visible),
+  .cmd-results :global(.cmd-item[aria-selected="true"]) {
+    background: var(--bg-hover);
+    color: var(--ink);
+  }
+
+  .cmd-item__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cmd-item__meta {
+    flex-shrink: 0;
+    color: var(--ink-faint);
+    font-size: var(--text-xs);
+  }
+
+  .cmd-seasons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.2rem 0.5rem 0.35rem;
+  }
+
+  .cmd-chip {
+    padding: 0.28rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+    cursor: pointer;
+    transition: background-color 140ms var(--ease-out-quint), color 140ms var(--ease-out-quint), border-color 140ms;
+  }
+
+  .cmd-chip:is(:hover, :focus-visible, [aria-selected="true"]) {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+    color: var(--ink);
+  }
+
+  .cmd-status {
+    padding: 0.6rem 0.65rem;
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+  }
+
+  .cmd-results :global(.cmd-hit) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.2rem;
+  }
+
+  .cmd-results :global(.cmd-hit__top) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .cmd-results :global(.cmd-hit__title) {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .cmd-results :global(.cmd-hit__date) {
+    color: var(--ink-faint);
+    font-size: var(--text-xs);
+    flex-shrink: 0;
+  }
+
+  .cmd-results :global(.cmd-hit__excerpt) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+    line-height: 1.55;
+  }
+
+  .cmd-results :global(mark) {
+    background: transparent;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 2px;
+  }
+
+  .cmd-foot {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.5rem 0.95rem;
+    border-block-start: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--ink-faint);
+    font-size: 0.7rem;
+  }
+
+  .cmd-foot kbd {
+    margin-inline-end: 0.2rem;
+    padding: 0.05rem 0.28rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--bg-elevated);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+  }
+</style>

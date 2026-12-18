@@ -1,0 +1,58 @@
+---
+import WritingTabs from '../../../components/WritingTabs.astro';
+import Shell from '../../../layouts/Shell.astro';
+import { getPosts } from '../../../lib/posts';
+import { getAllTags } from '../../../lib/taxonomy';
+
+const tags = getAllTags(await getPosts());
+---
+
+<Shell title="标签" description="按标签浏览本站文章。">
+  <div class="col page">
+    <header data-reveal>
+      <h1 class="page-title">文章</h1>
+      <WritingTabs />
+    </header>
+
+    <ul class="tag-grid" role="list" data-reveal data-reveal-delay="50">
+      {tags.map((tag) => (
+        <li>
+          <a href={`/writing/tags/${tag.slug}/`} class="tag-link">
+            <span>#{tag.name}</span>
+            <span class="mono tag-count">{tag.count}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Shell>
+
+<style>
+  .tag-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.65rem;
+  }
+
+  .tag-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.3rem 0.68rem;
+    border-radius: var(--radius-xs);
+    color: var(--ink-body);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition: background-color 160ms var(--ease-out-quint), color 160ms;
+  }
+
+  .tag-link:is(:hover, :focus-visible) {
+    background: var(--bg-hover);
+    color: var(--ink);
+  }
+
+  .tag-count {
+    color: var(--ink-faint);
+    font-size: var(--text-xs);
+  }
+</style>

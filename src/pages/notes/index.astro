@@ -1,0 +1,70 @@
+---
+import { render } from 'astro:content';
+
+import Shell from '../../layouts/Shell.astro';
+import { formatDate } from '../../lib/date';
+import { getNotes } from '../../lib/posts';
+import '../../styles/prose.css';
+
+const notes = await getNotes();
+const rendered = await Promise.all(notes.map(async (note) => ({ note, ...(await render(note)) })));
+---
+
+<Shell title="随记" description="零散的短思、读书摘录与日常片段。">
+  <div class="col page">
+    <header class="notes-head" data-reveal>
+      <h1 class="page-title">随记</h1>
+      <p class="page-subtitle">不及成文的几句话，随手记下。</p>
+    </header>
+
+    <div class="notes-stream">
+      {rendered.map(({ note, Content }, idx) => (
+        <article class="note-row" data-reveal data-reveal-delay={idx * 45}>
+          <time class="mono note-time" datetime={note.data.publishDate.toISOString()}>
+            {formatDate(note.data.publishDate)}
+          </time>
+          <div class="prose note-body">
+            <Content />
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</Shell>
+
+<style>
+  .notes-head {
+    margin-block-end: 2.25rem;
+    padding-block-end: 1.25rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .notes-stream {
+    display: grid;
+    gap: 1.85rem;
+  }
+
+  .note-row {
+    display: grid;
+    grid-template-columns: 6.25rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 1.25rem;
+  }
+
+  .note-time {
+    color: var(--ink-faint);
+    font-size: var(--text-xs);
+  }
+
+  .note-body {
+    font-size: var(--text-base);
+    line-height: 1.82;
+  }
+
+  @media (max-width: 34rem) {
+    .note-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.35rem;
+    }
+  }
+</style>

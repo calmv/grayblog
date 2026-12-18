@@ -1,0 +1,28 @@
+---
+---
+
+<season-ambient class="season-layer" aria-hidden="true" transition:persist>
+  <canvas></canvas>
+</season-ambient>
+
+<script>
+  import '../scripts/motion/seasons';
+</script>
+
+<style>
+  .season-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .season-layer canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    transition: opacity 420ms var(--ease-out-quint);
+  }
+</style>

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "mono-reader",
+    "name": "Mono Reader",
+    "description": "面向长文阅读的极简排版与单色主题实验。",
+    "year": 2026,
+    "repo": "https://github.com/",
+    "stack": ["Astro", "TypeScript", "CSS"],
+    "featured": true
+  },
+  {
+    "id": "easing-lab",
+    "name": "Easing Lab",
+    "description": "整理常用的物理阻尼曲线与微交互原型。",
+    "year": 2026,
+    "repo": "https://github.com/",
+    "stack": ["Canvas", "Motion"],
+    "featured": true
+  },
+  {
+    "id": "ink-cli",
+    "name": "Ink CLI",
+    "description": "一条命令生成本地 Markdown 文章草稿的小脚本。",
+    "year": 2025,
+    "stack": ["Node.js"],
+    "featured": false
+  }
+]

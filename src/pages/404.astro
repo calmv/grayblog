@@ -1,0 +1,31 @@
+---
+import Shell from '../layouts/Shell.astro';
+---
+
+<Shell title="404" noindex>
+  <div class="col page not-found" data-reveal>
+    <p class="mono nf-code">404</p>
+    <h1 class="page-title">这一页不存在</h1>
+    <p class="page-subtitle">链接可能已经变更，不妨回到首页或按 ⌘K 站内检索。</p>
+    <p class="nf-back">
+      <a href="/" class="quiet-link">返回首页</a>
+    </p>
+  </div>
+</Shell>
+
+<style>
+  .not-found {
+    padding-block: clamp(4rem, 12vw, 7rem);
+  }
+
+  .nf-code {
+    margin-block-end: 0.6rem;
+    color: var(--ink-faint);
+    font-size: var(--text-xs);
+  }
+
+  .nf-back {
+    margin-block-start: 1.5rem;
+    font-size: var(--text-sm);
+  }
+</style>

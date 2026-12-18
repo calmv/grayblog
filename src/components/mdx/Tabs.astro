@@ -1,0 +1,115 @@
+---
+interface Props {
+  labels: string[];
+}
+
+const { labels } = Astro.props;
+---
+
+<mdx-tabs class="mono-tabs">
+  <div class="tabs-bar" role="tablist">
+    {labels.map((label, idx) => (
+      <button
+        type="button"
+        role="tab"
+        class:list={['tab-btn', idx === 0 && 'is-active']}
+        aria-selected={idx === 0 ? 'true' : 'false'}
+      >
+        {label}
+      </button>
+    ))}
+  </div>
+  <div class="tabs-body" data-tab-panels>
+    <slot />
+  </div>
+</mdx-tabs>
+
+<script>
+  class MonoTabs extends HTMLElement {
+    private controller?: AbortController;
+
+    connectedCallback() {
+      if (this.controller) return;
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+
+      const tabs = [...this.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const host = this.querySelector<HTMLElement>('[data-tab-panels]');
+      if (!host || !tabs.length) return;
+
+      const panels = [...host.children].filter((el): el is HTMLElement => el instanceof HTMLElement);
+      const select = (idx: number) => {
+        tabs.forEach((b, i) => {
+          const active = i === idx;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        panels.forEach((p, i) => {
+          p.hidden = i !== idx;
+        });
+      };
+
+      select(0);
+      tabs.forEach((btn, idx) => btn.addEventListener('click', () => select(idx), { signal }));
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+      this.controller = undefined;
+    }
+  }
+
+  if (!customElements.get('mdx-tabs')) customElements.define('mdx-tabs', MonoTabs);
+</script>
+
+<style>
+  .mono-tabs {
+    display: block;
+    margin-block: 1.65em;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    overflow: hidden;
+  }
+
+  .tabs-bar {
+    display: flex;
+    gap: 0.15rem;
+    padding: 0.35rem 0.5rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-xs);
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+    cursor: pointer;
+    transition: background-color 140ms, color 140ms;
+  }
+
+  .tab-btn:hover {
+    color: var(--ink);
+  }
+
+  .tab-btn.is-active {
+    background: var(--bg-elevated);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  }
+
+  .tabs-body {
+    padding: 0.9rem 1.05rem;
+    font-size: var(--text-sm);
+    color: var(--ink-body);
+    line-height: 1.8;
+  }
+
+  .tabs-body > :global(* > :first-child) {
+    margin-block-start: 0;
+  }
+
+  .tabs-body > :global(* > :last-child) {
+    margin-block-end: 0;
+  }
+</style>

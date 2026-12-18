@@ -1,0 +1,108 @@
+---
+import { LINKS, SITE } from '../config';
+
+const year = new Date().getFullYear();
+const yearLabel = year > SITE.since ? `${SITE.since}–${year}` : `${year}`;
+---
+
+<footer class="site-footer">
+  <div class="col footer-inner">
+    <div class="footer-left">
+      <span class="mono">© {yearLabel}</span>
+      <span class="dot" aria-hidden="true">·</span>
+      <button
+        type="button"
+        class="season-btn tactile requires-js"
+        data-season-cycle
+        title="点击切换四季背景（春 / 夏 / 秋 / 冬 / 静）"
+        aria-label="切换四季背景氛围"
+      >
+        <span class="season-dot" aria-hidden="true"></span>
+        <span data-season-label>冬</span>
+        <span class="season-hint">时令</span>
+      </button>
+    </div>
+
+    <nav class="footer-right" aria-label="页脚链接">
+      <a href={LINKS.rss} class="muted-link">RSS</a>
+      {LINKS.github && (
+        <>
+          <span class="dot" aria-hidden="true">·</span>
+          <a href={LINKS.github} target="_blank" rel="noopener noreferrer" class="muted-link">GitHub</a>
+        </>
+      )}
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    z-index: 2;
+    margin-block-start: auto;
+  }
+
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.5rem 2.25rem;
+    border-block-start: 1px solid var(--border);
+    color: var(--ink-faint);
+    font-size: var(--text-xs);
+  }
+
+  .footer-left,
+  .footer-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .dot {
+    opacity: 0.5;
+  }
+
+  .season-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.14rem 0.48rem;
+    border-radius: var(--radius-xs);
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+    cursor: pointer;
+  }
+
+  .season-dot {
+    inline-size: 4px;
+    block-size: 4px;
+    border-radius: 50%;
+    background: var(--ink-faint);
+    transition: background-color var(--dur-fast) var(--ease-out-quint);
+  }
+
+  .season-hint {
+    color: var(--ink-faint);
+    max-inline-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
+    transition: max-inline-size 260ms var(--ease-out-expo), opacity 200ms var(--ease-out-quint);
+  }
+
+  .season-btn:is(:hover, :focus-visible) {
+    background: var(--bg-hover);
+    color: var(--ink);
+  }
+
+  .season-btn:is(:hover, :focus-visible) .season-dot {
+    background: var(--ink);
+  }
+
+  .season-btn:is(:hover, :focus-visible) .season-hint {
+    max-inline-size: 3rem;
+    opacity: 1;
+  }
+</style>

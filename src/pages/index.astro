@@ -1,0 +1,201 @@
+---
+import { render } from 'astro:content';
+
+import Icon from '../components/Icon.astro';
+import WritingList from '../components/WritingList.astro';
+import { SITE } from '../config';
+import Shell from '../layouts/Shell.astro';
+import { formatYearMonth } from '../lib/date';
+import { getNotes, getPosts, getProjects, sortPinnedFirst } from '../lib/posts';
+
+const posts = sortPinnedFirst(await getPosts());
+const projects = (await getProjects()).filter((p) => p.data.featured).slice(0, 2);
+const notes = (await getNotes()).slice(0, 2);
+const renderedNotes = await Promise.all(notes.map(async (note) => ({ note, ...(await render(note)) })));
+---
+
+<Shell>
+  <div class="col page home">
+    <section class="intro" data-reveal>
+      <h1 class="intro-title">{SITE.headline}</h1>
+      <p class="intro-body">{SITE.description}</p>
+    </section>
+
+    <section class="home-block" aria-labelledby="writing-heading">
+      <div class="block-head" data-reveal data-reveal-delay="50">
+        <h2 id="writing-heading" class="section-label">文章</h2>
+        <a href="/writing/" class="muted-link block-more">全部</a>
+      </div>
+      <WritingList posts={posts.slice(0, 6)} />
+    </section>
+
+    {projects.length > 0 && (
+      <section class="home-block" aria-labelledby="craft-heading">
+        <div class="block-head" data-reveal>
+          <h2 id="craft-heading" class="section-label">作品</h2>
+          <a href="/craft/" class="muted-link block-more">更多</a>
+        </div>
+        <div class="craft-grid">
+          {projects.map((project, idx) => {
+            const href = project.data.url ?? project.data.repo ?? '/craft/';
+            const external = /^https?:\/\//.test(href);
+            return (
+              <a
+                href={href}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
+                class="craft-item"
+                data-reveal
+                data-reveal-delay={idx * 45}
+              >
+                <span class="craft-name">
+                  <span>{project.data.name}</span>
+                  <Icon name="arrow-up-right" size={13} class="ext-arrow craft-arrow" />
+                </span>
+                <span class="craft-desc">{project.data.description}</span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    )}
+
+    {renderedNotes.length > 0 && (
+      <section class="home-block" aria-labelledby="notes-heading">
+        <div class="block-head" data-reveal>
+          <h2 id="notes-heading" class="section-label">随记</h2>
+          <a href="/notes/" class="muted-link block-more">全部</a>
+        </div>
+        <div class="notes-brief">
+          {renderedNotes.map(({ note, Content }, idx) => (
+            <div class="note-line" data-reveal data-reveal-delay={idx * 45}>
+              <time class="mono note-date" datetime={note.data.publishDate.toISOString()}>
+                {formatYearMonth(note.data.publishDate)}
+              </time>
+              <div class="note-text">
+                <Content />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</Shell>
+
+<style>
+  .intro {
+    max-inline-size: 34rem;
+  }
+
+  .intro-title {
+    color: var(--ink);
+    font-size: var(--text-home);
+    font-weight: 560;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+  }
+
+  .intro-body {
+    margin-block-start: 0.75rem;
+    color: var(--ink-muted);
+    font-size: var(--text-base);
+    line-height: 1.82;
+  }
+
+  .home-block {
+    margin-block-start: clamp(3rem, 6vw, 4rem);
+  }
+
+  .block-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-block-end: 0.9rem;
+  }
+
+  .block-more {
+    font-size: var(--text-xs);
+  }
+
+  /* 作品双栏无边框静物排版 */
+  .craft-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 2rem;
+  }
+
+  .craft-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.45rem 0.65rem;
+    margin-inline: -0.65rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: background-color 200ms var(--ease-out-quint);
+  }
+
+  .craft-item:is(:hover, :focus-visible) {
+    background: var(--bg-hover);
+  }
+
+  .craft-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--ink);
+    font-size: var(--text-base);
+    font-weight: 500;
+  }
+
+  .craft-arrow {
+    color: var(--ink-muted);
+  }
+
+  .craft-desc {
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  /* 随记简洁摘录 */
+  .notes-brief {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .note-line {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .note-date {
+    color: var(--ink-faint);
+    font-size: var(--text-xs);
+  }
+
+  .note-text {
+    color: var(--ink-body);
+    font-size: var(--text-sm);
+    line-height: 1.78;
+  }
+
+  .note-text :global(p) {
+    margin: 0;
+  }
+
+  @media (max-width: 34rem) {
+    .craft-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+
+    .note-line {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+  }
+</style>

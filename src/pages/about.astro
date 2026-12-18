@@ -1,0 +1,45 @@
+---
+import { LINKS, SITE } from '../config';
+import Shell from '../layouts/Shell.astro';
+import '../styles/prose.css';
+---
+
+<Shell title="关于" description={`关于 ${SITE.name}。`}>
+  <div class="col page">
+    <header class="about-head" data-reveal>
+      <h1 class="page-title">关于</h1>
+    </header>
+
+    <div class="prose" data-reveal data-reveal-delay="50">
+      <p>
+        我是 <strong>{SITE.author}</strong>。平时写代码，偶尔读些闲书，对清晰的界面、耐看的排印和克制的交互细节有执念。
+      </p>
+      <p>
+        这个博客用 Astro 搭建，纯静态部署。没有追踪脚本，也没有信息流算法，只希望每一页打开时都足够干净，让人能静下心来把几千字读完。
+      </p>
+
+      <h2>站点细节</h2>
+      <ul>
+        <li>配色取纸白与哑黑单色阶，两侧留白随月份呈现四季昼夜 8 组轻量动态背景，也可在页脚或 <code>⌘K</code> 随时切换或关闭。</li>
+        <li>正文采用 <code>Geist</code> 与现代中文无衬线，辅以 <code>Geist Mono</code> 等宽数字；支持 <code>⌘K</code> 全文检索、脚注悬浮预览、图片原位缩放与自托管 Waline 评论。</li>
+      </ul>
+
+      <h2>联系与订阅</h2>
+      <p>
+        可以通过 <a href={LINKS.rss}>RSS</a> 订阅更新
+        {LINKS.email && (
+          <>，或者写信到 <a href={LINKS.email}>{LINKS.email.replace(/^mailto:/, '')}</a></>
+        )}
+        {LINKS.github && (
+          <>，也可以在 <a href={LINKS.github} target="_blank" rel="noopener noreferrer">GitHub</a> 找到我</>
+        )}。
+      </p>
+    </div>
+  </div>
+</Shell>
+
+<style>
+  .about-head {
+    margin-block-end: 1.75rem;
+  }
+</style>

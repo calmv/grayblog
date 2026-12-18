@@ -1,0 +1,37 @@
+---
+import { render } from 'astro:content';
+
+import Essay from '../../layouts/Essay.astro';
+import { getPosts, type Post } from '../../lib/posts';
+import { getRelatedPosts } from '../../lib/related';
+import { getSeriesForPost, type SeriesItem } from '../../lib/taxonomy';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, idx) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prev: posts[idx + 1],
+      next: posts[idx - 1],
+      series: getSeriesForPost(post, posts),
+      related: getRelatedPosts(post, posts, 3),
+    },
+  }));
+}
+
+interface Props {
+  post: Post;
+  prev?: Post;
+  next?: Post;
+  series?: SeriesItem;
+  related: Post[];
+}
+
+const { post, prev, next, series, related } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<Essay post={post} headings={headings} prev={prev} next={next} series={series} related={related}>
+  <Content />
+</Essay>

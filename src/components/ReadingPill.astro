@@ -1,0 +1,217 @@
+---
+import type { Heading } from '../lib/posts';
+import Icon from './Icon.astro';
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+const hasToc = headings.length >= 2;
+---
+
+<div class="reading-pill requires-js" data-reading-pill data-pagefind-ignore>
+  {hasToc && (
+    <div class="pill-drawer" data-pill-drawer hidden>
+      <div class="pill-drawer__head">
+        <span>目录</span>
+        <button type="button" class="pill-top-btn tactile" data-pill-top>
+          <Icon name="arrow-up" size={12} />
+          <span>顶部</span>
+        </button>
+      </div>
+      <nav class="pill-drawer__list" aria-label="快捷目录">
+        {headings.map((h) => (
+          <a
+            href={`#${encodeURIComponent(h.slug)}`}
+            data-toc-link={h.slug}
+            class:list={['drawer-link', h.depth > 2 && 'drawer-link--sub']}
+          >
+            {h.text}
+          </a>
+        ))}
+      </nav>
+    </div>
+  )}
+
+  <div class="pill-bar">
+    {hasToc ? (
+      <button
+        type="button"
+        class="pill-main tactile"
+        data-pill-toggle
+        aria-expanded="false"
+        aria-label="展开或收起目录"
+      >
+        <svg class="pill-ring" viewBox="0 0 24 24" aria-hidden="true">
+          <circle class="ring-bg" cx="12" cy="12" r="10" />
+          <circle class="ring-fg" data-pill-ring cx="12" cy="12" r="10" />
+        </svg>
+        <span class="pill-label" data-pill-label>{headings[0]?.text ?? '目录'}</span>
+        <span class="pill-pct mono" data-pill-percent>0%</span>
+      </button>
+    ) : (
+      <button type="button" class="pill-main tactile" data-pill-top aria-label="返回顶部">
+        <svg class="pill-ring" viewBox="0 0 24 24" aria-hidden="true">
+          <circle class="ring-bg" cx="12" cy="12" r="10" />
+          <circle class="ring-fg" data-pill-ring cx="12" cy="12" r="10" />
+        </svg>
+        <span class="pill-label">回到顶部</span>
+        <span class="pill-pct mono" data-pill-percent>0%</span>
+      </button>
+    )}
+  </div>
+</div>
+
+<style>
+  .reading-pill {
+    position: fixed;
+    inset-block-end: 1.5rem;
+    inset-inline-start: 50%;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 14px) scale(0.95);
+    transition:
+      opacity 280ms var(--ease-out-expo),
+      transform 340ms var(--ease-out-expo);
+  }
+
+  .reading-pill.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  .pill-bar {
+    border-radius: var(--radius-pill);
+    background: var(--bg-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-pill);
+  }
+
+  .pill-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    max-inline-size: min(18rem, calc(100vw - 2.5rem));
+    padding: 0.42rem 0.85rem 0.42rem 0.58rem;
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    font-size: var(--text-xs);
+    cursor: pointer;
+  }
+
+  .pill-ring {
+    flex-shrink: 0;
+    inline-size: 16px;
+    block-size: 16px;
+    transform: rotate(-90deg);
+  }
+
+  .ring-bg {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 1.75;
+  }
+
+  .ring-fg {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-dasharray: 62.83;
+    stroke-dashoffset: 62.83;
+  }
+
+  .pill-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pill-pct {
+    flex-shrink: 0;
+    color: var(--ink-muted);
+    font-size: 0.72rem;
+  }
+
+  .pill-drawer {
+    inline-size: min(19rem, calc(100vw - 2rem));
+    max-block-size: min(19rem, 48dvh);
+    overflow-y: auto;
+    padding: 0.65rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-popover);
+    animation: drawer-up 220ms var(--ease-out-expo) both;
+  }
+
+  @keyframes drawer-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .pill-drawer__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.1rem 0.45rem 0.45rem;
+    border-block-end: 1px solid var(--border);
+    color: var(--ink-faint);
+    font-size: 0.72rem;
+  }
+
+  .pill-top-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: var(--radius-xs);
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+
+  .pill-top-btn:hover {
+    background: var(--bg-hover);
+    color: var(--ink);
+  }
+
+  .pill-drawer__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding-block-start: 0.35rem;
+  }
+
+  .drawer-link {
+    padding: 0.34rem 0.5rem;
+    border-radius: var(--radius-xs);
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+    text-decoration: none;
+    transition: background-color 140ms, color 140ms;
+  }
+
+  .drawer-link--sub {
+    padding-inline-start: 1.1rem;
+  }
+
+  .drawer-link:hover,
+  .drawer-link[aria-current="location"] {
+    background: var(--bg-hover);
+    color: var(--ink);
+  }
+</style>

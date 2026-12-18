@@ -1,0 +1,38 @@
+{
+	email you@example.com
+}
+
+# 博客静态站点
+blog.example.com {
+	root * /var/www/blog
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options SAMEORIGIN
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	# HTML 每次回源校验；静态哈希产物长期缓存，索引/OG/订阅适度缓存
+	header Cache-Control "public, max-age=0, must-revalidate"
+	header /_astro/* Cache-Control "public, max-age=31536000, immutable"
+	header /pagefind/* Cache-Control "public, max-age=3600"
+	header /og/* Cache-Control "public, max-age=86400"
+	header /search.json Cache-Control "public, max-age=3600"
+
+	try_files {path} {path}/ {path}.html
+	file_server
+
+	handle_errors {
+		@notfound expression {http.error.status_code} == 404
+		rewrite @notfound /404.html
+		file_server
+	}
+}
+
+# Waline 评论服务（仅监听本机，由 Caddy 反代）
+comments.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8360
+}

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+deploy/.env
+deploy/deploy.env
+deploy/*.env
+!deploy/*.env.example
+deploy/data/
+blog_deploy_key
+blog_deploy_key.pub
+.DS_Store
+*.log

@@ -1,0 +1,309 @@
+/* ============================================================================
+   Prose Typography — 15px 精雅出版物阅读排印
+   ============================================================================ */
+
+.prose {
+  color: var(--ink-body);
+  font-size: var(--text-base);
+  line-height: 1.88;
+  letter-spacing: 0.015em;
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+
+.prose > * + * {
+  margin-block-start: 1.35em;
+}
+
+.prose > :first-child {
+  margin-block-start: 0;
+}
+
+/* 克制标题层次 */
+.prose :is(h2, h3, h4) {
+  position: relative;
+  margin-block-start: 2.35em;
+  margin-block-end: 0.7em;
+  color: var(--ink);
+  font-weight: 550;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+
+.prose h2 {
+  font-size: var(--text-h2);
+}
+
+.prose h3 {
+  font-size: var(--text-h3);
+}
+
+.prose h4 {
+  font-size: var(--text-base);
+}
+
+.prose :is(h2, h3, h4) + * {
+  margin-block-start: 0.75em;
+}
+
+/* 标题锚点（仅悬停时悄然浮现） */
+.prose .heading-anchor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: 0.4rem;
+  padding: 0.1rem 0.3rem;
+  border-radius: var(--radius-xs);
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+  transform: translateX(-3px);
+  transition:
+    opacity var(--dur-base) var(--ease-out-expo),
+    transform var(--dur-base) var(--ease-out-expo),
+    color var(--dur-fast) var(--ease-out-quint),
+    background-color var(--dur-fast) var(--ease-out-quint);
+}
+
+.prose :is(h2, h3, h4):hover .heading-anchor,
+.prose .heading-anchor:focus-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.prose .heading-anchor:hover {
+  background: var(--bg-hover);
+  color: var(--ink);
+}
+
+/* 正文链接 */
+.prose a:not(.heading-anchor):not(.mdx-link-card):not([data-footnote-ref]):not([data-footnote-backref]) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  transition: text-decoration-color var(--dur-fast) var(--ease-out-quint);
+}
+
+.prose a:not(.heading-anchor):not(.mdx-link-card):not([data-footnote-ref]):not([data-footnote-backref]):hover {
+  text-decoration-color: var(--ink);
+}
+
+.prose strong {
+  color: var(--ink);
+  font-weight: 560;
+}
+
+.prose em {
+  font-family: var(--font-serif-italic);
+  font-style: italic;
+}
+
+.prose del {
+  color: var(--ink-faint);
+}
+
+/* 列表 */
+.prose :is(ul, ol) {
+  padding-inline-start: 1.45em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-block-start: 0.42em;
+}
+
+.prose li::marker {
+  color: var(--ink-faint);
+}
+
+/* 极简左线引语 */
+.prose blockquote {
+  margin-block: 1.75em;
+  padding: 0.1rem 0 0.1rem 1.15rem;
+  border-inline-start: 1.5px solid var(--border-strong);
+  color: var(--ink-muted);
+  line-height: 1.85;
+}
+
+.prose blockquote > * + * {
+  margin-block-start: 0.7em;
+}
+
+/* 行内代码 */
+.prose :not(pre) > code {
+  padding: 0.12em 0.38em;
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+  background: var(--bg-subtle);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  box-decoration-break: clone;
+}
+
+/* Expressive Code 单色极简融合与复制按钮常驻微显 */
+.prose .expressive-code {
+  margin-block: 1.65em;
+}
+
+.prose .expressive-code .frame {
+  box-shadow: none !important;
+}
+
+.prose .expressive-code pre {
+  background: var(--bg-subtle) !important;
+}
+
+.prose .expressive-code .copy button {
+  opacity: 0.68 !important;
+  transition: opacity var(--dur-fast) var(--ease-out-quint), background-color var(--dur-fast);
+}
+
+.prose .expressive-code .copy button:is(:hover, :focus-visible) {
+  opacity: 1 !important;
+}
+
+/* 极简分割线 */
+.prose hr {
+  margin-block: 2.5em;
+  border: 0;
+  block-size: 1px;
+  background: var(--border);
+}
+
+/* 图片与 FLIP 缩放手势 */
+.prose img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-inline: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: zoom-in;
+  transition: opacity var(--dur-base) var(--ease-out-quint);
+}
+
+.prose figure {
+  margin-block: 1.85em;
+}
+
+.prose figcaption {
+  margin-block-start: 0.6rem;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+/* 极简表格 */
+.prose table {
+  display: block;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: 1.65;
+}
+
+.prose :is(th, td) {
+  padding: 0.65em 0.9em;
+  border-block-end: 1px solid var(--border);
+  text-align: start;
+}
+
+.prose th {
+  border-block-end-color: var(--border-strong);
+  color: var(--ink);
+  font-weight: 550;
+}
+
+/* 极简克制提示块（纯黑白灰，零彩色条块） */
+.prose .callout {
+  margin-block: 1.65em;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--border);
+  border-inline-start: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+}
+
+.prose .callout__title {
+  margin-block-end: 0.35rem;
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: 550;
+  letter-spacing: 0.04em;
+}
+
+.prose .callout__body {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: 1.78;
+}
+
+.prose .callout__body > :first-child {
+  margin-block-start: 0;
+}
+
+.prose .callout__body > :last-child {
+  margin-block-end: 0;
+}
+
+/* 脚注角标与文末注记区 */
+.prose sup a[data-footnote-ref] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline: 0.12em;
+  padding: 0 0.28em;
+  border-radius: 3px;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.74em;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out-quint), color var(--dur-fast) var(--ease-out-quint);
+}
+
+.prose sup a[data-footnote-ref]:hover {
+  background: var(--bg-hover);
+  color: var(--ink);
+}
+
+.prose section.footnotes {
+  margin-block-start: 3rem;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--border);
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  line-height: 1.75;
+}
+
+.prose section.footnotes #footnote-label {
+  margin-block: 0 0.75rem;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+/* KaTeX 公式 */
+.prose .katex-display {
+  margin-block: 1.5em;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.prose .katex {
+  font-size: 1.02em;
+}

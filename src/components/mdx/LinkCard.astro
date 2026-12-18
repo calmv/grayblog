@@ -1,0 +1,80 @@
+---
+import Icon from '../Icon.astro';
+
+interface Props {
+  href: string;
+  title: string;
+  description?: string;
+}
+
+const { href, title, description } = Astro.props;
+let host = href;
+try {
+  host = new URL(href).hostname.replace(/^www\./, '');
+} catch {}
+const isExternal = /^https?:\/\//.test(href);
+---
+
+<a
+  href={href}
+  class="mdx-link-card"
+  target={isExternal ? '_blank' : undefined}
+  rel={isExternal ? 'noopener noreferrer' : undefined}
+>
+  <span class="card-left">
+    <span class="card-title">{title}</span>
+    {description && <span class="card-desc">{description}</span>}
+    <span class="card-host mono">{host}</span>
+  </span>
+  <Icon name="arrow-up-right" size={14} class="ext-arrow card-arrow" />
+</a>
+
+<style>
+  .mdx-link-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block: 1.5em;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    text-decoration: none !important;
+    transition: border-color var(--dur-fast) var(--ease-out-quint), background-color var(--dur-fast);
+  }
+
+  .mdx-link-card:is(:hover, :focus-visible) {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+  }
+
+  .card-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-inline-size: 0;
+  }
+
+  .card-title {
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .card-desc {
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+    line-height: 1.55;
+  }
+
+  .card-host {
+    color: var(--ink-faint);
+    font-size: 0.72rem;
+  }
+
+  .card-arrow {
+    flex-shrink: 0;
+    color: var(--ink-muted);
+  }
+</style>
